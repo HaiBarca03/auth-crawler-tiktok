@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #f0f2f5;
+  --foreground: #1e293b;
+  --primary-color: #EE4D2D;
+  --primary-hover: #ff5c3c;
+  --sidebar-width: 64px;
+  --submenu-width: 180px;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Custom scrollbar to look sleek */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Antd override styles for seamless look */
+.antd-custom-modal .ant-modal-content {
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.antd-custom-modal .ant-modal-header {
+  margin-bottom: 16px;
+}
+
+.antd-custom-modal .ant-modal-title {
+  font-size: 18px;
+  font-weight: 600;
 }
