@@ -118,8 +118,10 @@ export const CdpEmulator = forwardRef<CdpEmulatorHandle, CdpEmulatorProps>(funct
         await sendCDP('Page.enable');
         await sendCDP('Page.startScreencast', {
           format: 'jpeg',
-          quality: 85,
-          everyNthFrame: 1,
+          quality: 45,
+          everyNthFrame: 2,
+          maxWidth: 1024,
+          maxHeight: 768,
         });
 
         updateUrlBar();
@@ -241,8 +243,9 @@ export const CdpEmulator = forwardRef<CdpEmulatorHandle, CdpEmulatorProps>(funct
 
   const handleMouseMove = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (e.buttons !== 1) return; // Only send mouseMoved when user is holding down left click (dragging)
     const now = Date.now();
-    if (now - lastMove.current < 50) return;
+    if (now - lastMove.current < 100) return; // Limit dragging events rate (100ms)
     lastMove.current = now;
     dispatchMouse('mouseMoved', e);
   };

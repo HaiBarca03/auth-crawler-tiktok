@@ -86,6 +86,8 @@ export default function Home() {
   // Form states for login modal
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [smeId, setSmeId] = useState("1");
+  const [storeId, setStoreId] = useState("1");
 
   // Connection selections
   const [selectedPlatform, setSelectedPlatform] = useState<"shopee" | "tiktok">("shopee");
@@ -96,7 +98,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load from localStorage on mount
+  // Load from localStorage and URL params on mount
   React.useEffect(() => {
     const stored = localStorage.getItem("connected_accounts");
     if (stored) {
@@ -107,6 +109,14 @@ export default function Home() {
       }
     }
     setIsLoaded(true);
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const querySmeId = params.get("smeId");
+      const queryStoreId = params.get("storeId");
+      if (querySmeId) setSmeId(querySmeId);
+      if (queryStoreId) setStoreId(queryStoreId);
+    }
   }, []);
 
   // Save to localStorage when accounts state changes
@@ -214,7 +224,9 @@ export default function Home() {
               connectorChannelCode: "tiktok",
               domain: "seller",
               username: username.trim(),
-              password: password.trim()
+              password: password.trim(),
+              smeId: smeId ? Number(smeId) : null,
+              storeId: storeId ? Number(storeId) : null
             }
           }
         })
@@ -228,7 +240,7 @@ export default function Home() {
       setLoading(false);
 
       if (crawlRes?.success && newTrackingId) {
-        router.push(`/tiktok-verification?trackingId=${newTrackingId}`);
+        router.push(`/tiktok-verification?trackingId=${newTrackingId}&smeId=${smeId}&storeId=${storeId}`);
       } else {
         // Sai tài khoản/mật khẩu
         message.error(crawlRes?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản.");
@@ -818,12 +830,15 @@ export default function Home() {
 
           {/* Form Content */}
           <div className="flex flex-col gap-4">
-            <Input
-              placeholder="Nhập tên tài khoản"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="h-10 text-sm rounded-md border-gray-200 hover:border-gray-300 focus:border-gray-300"
-            />
+            <div>
+              <label className="text-xs font-semibold text-gray-500 mb-1 block">Tên tài khoản</label>
+              <Input
+                placeholder="Nhập tên tài khoản"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="h-10 text-sm rounded-md border-gray-200 hover:border-gray-300 focus:border-gray-300"
+              />
+            </div>
             <Input.Password
               placeholder="Nhập mật khẩu"
               value={password}
@@ -876,7 +891,7 @@ export default function Home() {
             {trackingId && (
               <CdpEmulator
                 trackingId={trackingId}
-                wsEndpoint="ws://localhost:3000/cdp-proxy"
+                wsEndpoint={typeof window !== 'undefined' ? `ws://${window.location.hostname}:3000/cdp-proxy` : 'ws://localhost:3000/cdp-proxy'}
                 onSuccess={handleCdpSuccess}
                 onFail={handleCdpFail}
               />

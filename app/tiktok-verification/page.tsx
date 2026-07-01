@@ -55,7 +55,16 @@ function VerificationContent() {
   const [formError, setFormError] = React.useState<string | null>(null);
   const [toast, setToast] = React.useState<ToastState>(null);
   const [isVerified, setIsVerified] = React.useState(false);
+  const [smeId, setSmeId] = React.useState('1');
+  const [storeId, setStoreId] = React.useState('1');
   const cdpRef = useRef<CdpEmulatorHandle>(null);
+
+  React.useEffect(() => {
+    const qSme = searchParams.get('smeId');
+    const qStore = searchParams.get('storeId');
+    if (qSme) setSmeId(qSme);
+    if (qStore) setStoreId(qStore);
+  }, [searchParams]);
 
   /** Hiện toast rồi tự redirect sau delayMs, không cần user bấm gì */
   const flashAndRedirect = React.useCallback(
@@ -235,7 +244,9 @@ function VerificationContent() {
                               connectorChannelCode: 'tiktok',
                               domain: domain || 'seller',
                               username,
-                              password
+                              password,
+                              smeId: smeId ? Number(smeId) : null,
+                              storeId: storeId ? Number(storeId) : null
                             }
                           }
                         })
@@ -308,7 +319,7 @@ function VerificationContent() {
               <CdpEmulator
                 ref={cdpRef}
                 trackingId={trackingId}
-                wsEndpoint="ws://localhost:3000/cdp-proxy"
+                wsEndpoint={typeof window !== 'undefined' ? `ws://${window.location.hostname}:3000/cdp-proxy` : 'ws://localhost:3000/cdp-proxy'}
                 onFail={async (err: string) => {
                   try {
                     const res = await fetch('http://localhost:3000/graphql', {
