@@ -15,7 +15,7 @@ export interface CdpEmulatorHandle {
 
 export const CdpEmulator = forwardRef<CdpEmulatorHandle, CdpEmulatorProps>(function CdpEmulator({
   trackingId,
-  wsEndpoint = 'ws://localhost:3000/cdp-proxy',
+  wsEndpoint = 'wss://crawler.staging.upbase.asia/cdp-proxy',
   onSuccess,
   onFail,
 }, ref) {
@@ -118,8 +118,8 @@ export const CdpEmulator = forwardRef<CdpEmulatorHandle, CdpEmulatorProps>(funct
         await sendCDP('Page.enable');
         await sendCDP('Page.startScreencast', {
           format: 'jpeg',
-          quality: 45,
-          everyNthFrame: 2,
+          quality: 60,
+          everyNthFrame: 1,
           maxWidth: 1024,
           maxHeight: 768,
         });

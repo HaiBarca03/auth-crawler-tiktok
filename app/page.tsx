@@ -35,6 +35,9 @@ import {
 } from "@ant-design/icons";
 import { CdpEmulator } from "./CdpEmulator";
 
+const BACKEND_GRAPHQL_URL = 'https://crawler.staging.upbase.asia/graphql';
+const BACKEND_WS_URL = 'wss://crawler.staging.upbase.asia/cdp-proxy';
+
 // Custom Brand SVGs
 const UpSLogo = () => (
   <img
@@ -206,7 +209,7 @@ export default function Home() {
 
     try {
       // Gửi request tới GraphQL backend chính thức nếu có chạy
-      const res = await fetch("http://localhost:3000/graphql", {
+      const res = await fetch(BACKEND_GRAPHQL_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -300,7 +303,7 @@ export default function Home() {
     const interval = setInterval(async () => {
       if (stopped) return;
       try {
-        const res = await fetch("http://localhost:3000/graphql", {
+        const res = await fetch(BACKEND_GRAPHQL_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -891,7 +894,7 @@ export default function Home() {
             {trackingId && (
               <CdpEmulator
                 trackingId={trackingId}
-                wsEndpoint={typeof window !== 'undefined' ? `ws://${window.location.hostname}:3000/cdp-proxy` : 'ws://localhost:3000/cdp-proxy'}
+                wsEndpoint={BACKEND_WS_URL}
                 onSuccess={handleCdpSuccess}
                 onFail={handleCdpFail}
               />

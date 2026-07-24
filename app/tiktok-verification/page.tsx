@@ -4,6 +4,9 @@ import React, { Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { CdpEmulator, type CdpEmulatorHandle } from '../CdpEmulator';
 
+const BACKEND_GRAPHQL_URL = 'https://crawler.staging.upbase.asia/graphql';
+const BACKEND_WS_URL = 'wss://crawler.staging.upbase.asia/cdp-proxy';
+
 const TiktokIcon = ({ className }: { className?: string }) => (
   <svg
     className={className}
@@ -113,7 +116,7 @@ function VerificationContent() {
     const interval = setInterval(async () => {
       if (stopped) return;
       try {
-        const res = await fetch('http://localhost:3000/graphql', {
+        const res = await fetch(BACKEND_GRAPHQL_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -226,7 +229,7 @@ function VerificationContent() {
 
                     setIsStarting(true);
                     try {
-                      const res = await fetch('http://localhost:3000/graphql', {
+                      const res = await fetch(BACKEND_GRAPHQL_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -319,10 +322,10 @@ function VerificationContent() {
               <CdpEmulator
                 ref={cdpRef}
                 trackingId={trackingId}
-                wsEndpoint={typeof window !== 'undefined' ? `ws://${window.location.hostname}:3000/cdp-proxy` : 'ws://localhost:3000/cdp-proxy'}
+                wsEndpoint={BACKEND_WS_URL}
                 onFail={async (err: string) => {
                   try {
-                    const res = await fetch('http://localhost:3000/graphql', {
+                    const res = await fetch(BACKEND_GRAPHQL_URL, {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
@@ -347,7 +350,7 @@ function VerificationContent() {
                 }}
                 onSuccess={async () => {
                   try {
-                    const res = await fetch('http://localhost:3000/graphql', {
+                    const res = await fetch(BACKEND_GRAPHQL_URL, {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
